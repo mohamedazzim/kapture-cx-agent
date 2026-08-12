@@ -1,0 +1,6 @@
+Backend automated test result
+
+36/36 PASS
+0 failures reported in final validation.
+
+Coverage includes bearer authentication, session initialization, account binding, verification attempt limit, protected data release, unauthenticated protected-tool rejection, cross-account rejection, Vapi payload compatibility, multi-tool calls, idempotency, PTP validation, payment-link validation, disposition validation, and terminal session closure.

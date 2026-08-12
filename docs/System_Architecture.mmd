@@ -1,0 +1,22 @@
+%% Kapture Collections Voicebot - System Architecture
+%% Source of truth: HLD_Document.md section 6
+%% Renders in GitHub / VS Code / Mermaid Live Editor
+
+flowchart TD
+    A[Customer] -->|Outbound call| B[Vapi Platform / Telephony]
+    B --> C[STT: Deepgram Nova-3]
+    C --> D[LLM Orchestrator: GPT-4.1]
+    D -->|tool call: verify_customer etc.| E[Mock Backend / Tool Layer]
+    E --> F{verify_customer result}
+    F -->|not verified: no sensitive data| D
+    F -->|verified: account data released, bound to account_id| D
+    D --> G[TTS: Vapi Voice - Naina V2]
+    G --> A
+    E --> H[(Demo account store: Rahul Sharma)]
+    E --> I[(Call / tool log)]
+
+    subgraph Boundary[Authentication & Data Safety Boundary]
+        E
+        F
+        H
+    end

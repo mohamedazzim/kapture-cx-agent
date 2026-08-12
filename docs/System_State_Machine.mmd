@@ -1,0 +1,37 @@
+%% Kapture Collections Voicebot - Conversation State Machine
+%% authenticated=true is reachable ONLY via a successful verify_customer backend result.
+%% Verification exhaustion uses NO_RESPONSE unless the caller explicitly says wrong person/wrong number.
+
+stateDiagram-v2
+    [*] --> GREETING
+
+    GREETING --> IDENTITY_VERIFICATION: purpose disclosed (pre-auth safe wording, HLD 9.1)
+
+    IDENTITY_VERIFICATION --> IDENTITY_VERIFICATION: verify_customer fails, attempts < 3
+    IDENTITY_VERIFICATION --> AUTH_SUCCESS: verify_customer succeeds\n(authenticated=true, bound to account_id)
+    IDENTITY_VERIFICATION --> VERIFICATION_EXHAUSTED: 3 failed attempts
+
+    VERIFICATION_EXHAUSTED --> WRAP_UP: mark_disposition(NO_RESPONSE)
+
+    AUTH_SUCCESS --> DISCLOSURE: protected account data released to LLM
+    DISCLOSURE --> NEGOTIATION: overdue amount / EMI / DPD disclosed
+
+    NEGOTIATION --> ACTION_EXECUTION: will-pay intent captured
+    NEGOTIATION --> WRAP_UP: already-paid / dispute / hardship / hostile captured
+    NEGOTIATION --> WRAP_UP: do-not-call requested (immediate exit, any state)
+
+    ACTION_EXECUTION --> WRAP_UP: log_promise_to_pay + optional send_payment_link complete
+
+    WRAP_UP --> [*]: attempt one terminal disposition\n(see HLD 17 for disconnect/no-input caveat)
+
+    note right of AUTH_SUCCESS
+        Only entry point where sensitive
+        fields (overdue_amount, emi, dpd)
+        enter the LLM context.
+    end note
+
+    note right of WRAP_UP
+        Reachable from every branch,
+        including pre-auth wrong-number
+        and do-not-call paths.
+    end note

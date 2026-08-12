@@ -1,0 +1,121 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "verify_customer",
+      "description": "Call this immediately when the caller has provided both their account ID and verification code, to check identity before disclosing any account information. Do not call this with partial information — ask for both fields first. Do not attempt to disclose debt, EMI, or DPD information until this tool returns verified=true.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "The account identifier provided by the caller."
+          },
+          "verification_code": {
+            "type": "string",
+            "description": "The verification code provided by the caller (demo value representing last-4 PAN or birth year)."
+          }
+        },
+        "required": [
+          "account_id",
+          "verification_code"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "log_promise_to_pay",
+      "description": "Call this once the customer has clearly agreed to a payment date and amount. Only call this after verify_customer has succeeded on this call for this account.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "The account identifier for the verified session account."
+          },
+          "ptp_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Agreed payment date, YYYY-MM-DD."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Agreed payment amount."
+          }
+        },
+        "required": [
+          "account_id",
+          "ptp_date",
+          "amount"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "send_payment_link",
+      "description": "Call this when the customer asks for a payment link or agrees to receive one, after verification has succeeded for this account. Mocked in this build — does not trigger a real SMS/WhatsApp message.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "The account identifier for the verified session account."
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "SMS",
+              "WhatsApp",
+              "BOTH"
+            ],
+            "description": "Delivery channel for the mocked payment link."
+          }
+        },
+        "required": [
+          "account_id",
+          "channel"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "mark_disposition",
+      "description": "Call this at the end of each completed call path with the final status. WRONG_PERSON, DO_NOT_CALL, and NO_RESPONSE are allowed without prior verification. PTP_AGREED, ALREADY_PAID, DISPUTED, and HARDSHIP_ESCALATED require successful verification for the matching account. Unexpected disconnects/no-input paths should use corresponding call-end/no-response handling where technically possible.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "The account identifier. Provide this for authenticated outcomes; it may be omitted for safe pre-auth outcomes such as WRONG_PERSON, DO_NOT_CALL, and NO_RESPONSE."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PTP_AGREED",
+              "ALREADY_PAID",
+              "DISPUTED",
+              "HARDSHIP_ESCALATED",
+              "WRONG_PERSON",
+              "DO_NOT_CALL",
+              "NO_RESPONSE"
+            ],
+            "description": "Final disposition of the call."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Optional free-text note (e.g. dispute reason, hardship context, requested callback time)."
+          }
+        },
+        "required": [
+          "status"
+        ]
+      }
+    }
+  }
+]
